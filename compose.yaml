@@ -1,0 +1,41 @@
+# Purchasing. Categories, who approves, budgets, matching and the links to HR and Mail are in purchasing.yaml; requests,
+# suppliers, orders, receipts and invoices are kept in the UI.
+#
+#   openssl rand -hex 32 > openasy-kek   # the product's key: sign-in secrets (ADR 0021). Keep it with your backups
+#   docker compose up -d
+#   docker compose logs purchasing | grep 'no owner yet'   # the one-time link that creates the owner account
+services:
+  purchasing:
+    image: ghcr.io/openasy/purchasing:0.1.0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:8080:8080" # put a TLS proxy in front: suppliers open their orders at this address
+    volumes:
+      - purchasing-data:/data # SQLite database: requests, suppliers and their documents, orders, receipts and invoices
+      - ./config:/config:ro # purchasing.yaml; mount the folder so an editor's save reaches it
+    secrets:
+      - openasy-kek # mounted at /run/secrets/openasy-kek
+    environment:
+      # The address people and suppliers open Purchasing at.
+      PURCHASING_PUBLIC_URL: ${PURCHASING_PUBLIC_URL:-http://localhost:8080}
+      PURCHASING_CONFIG: /config/purchasing.yaml
+      # The secrets purchasing.yaml names, never written in the file itself:
+      # PURCHASING_HR_TOKEN: ${PURCHASING_HR_TOKEN} # an HR token with the viewer role: people, departments, managers
+      # PURCHASING_SMTP_PASSWORD: ${PURCHASING_SMTP_PASSWORD} # orders go out by email
+      # Sign in with your identity provider (OIDC), see the README:
+      # OPENASY_OIDC_ISSUER: https://login.example.com
+      # OPENASY_OIDC_CLIENT_ID: purchasing
+      # OPENASY_OIDC_CLIENT_SECRET: ${OPENASY_OIDC_CLIENT_SECRET}
+      # OPENASY_OIDC_DEFAULT_ROLE: user   # everyone who signs in can ask for what they need
+      # OPENASY_ACCESS: /config/access.yaml   # roles from the install's access file (ADR 0074)
+
+volumes:
+  purchasing-data:
+
+secrets:
+  openasy-kek:
+    file: ./openasy-kek

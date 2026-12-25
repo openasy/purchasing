@@ -1,0 +1,95 @@
+/* The few layouts this product needs that @openasy/ui's prebuilt styles do not include. Colours stay in the library's tokens. */
+
+.pur-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pur-halves,
+.pur-side,
+.pur-form2,
+.pur-pair,
+.pur-triple,
+.pur-line,
+.pur-contact {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .pur-form2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pur-span2 {
+    grid-column: span 2;
+  }
+  .pur-pair {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+  .pur-triple {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pur-line {
+    grid-template-columns: 72px 72px minmax(0, 1fr) 96px auto;
+  }
+  .pur-what {
+    grid-column: span 3;
+  }
+  .pur-sku {
+    grid-column: span 2;
+  }
+  .pur-contact {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+}
+@media (min-width: 1280px) {
+  .pur-halves {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pur-side {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.pur-settings-list {
+  grid-template-columns: minmax(120px, 40%) minmax(0, 1fr);
+  margin: 0;
+}
+
+.pur-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pur-scroll {
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.pur-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.pur-date {
+  max-width: 15rem;
+}
+
+/* Under a table that fills its panel. */
+.pur-issues {
+  padding: 8px 12px;
+}
+
+p.pur-gap {
+  margin-bottom: 8px;
+}
+
+/* The supplier's page has no menu around it. */
+.pur-page {
+  margin: 0 auto;
+  max-width: 64rem;
+}
+
+input[type="file"] {
+  padding-block: 4px;
+}

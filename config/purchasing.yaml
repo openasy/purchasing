@@ -1,0 +1,69 @@
+# Purchasing's settings. This file is the only place they are changed; a change is picked up within a minute, and a file
+# with a mistake leaves the last good one in place. Requests, orders and invoices are handled in the UI.
+time_zone: Europe/Istanbul
+language: tr # orders, their PDF and their email: en, tr or de
+
+company:
+  name: Example Teknoloji A.Ş.
+  tax_number: "1234567890"
+  tax_office: Kozyatağı
+  address: Örnek Mah. Deneme Cad. No 1, 34742 Kadıköy, İstanbul
+  email: satinalma@example.com
+  phone: +90 216 555 00 00
+
+currencies: [EUR, USD] # besides TRY; the request says the rate it is approved at
+kdv_rates: [0, 1, 10, 20]
+numbers: { request: PR, order: PO, rfq: RFQ, receipt: GR }
+
+# What is bought. account is the accountant's code in the exports; to says where received goods are offered:
+# inventory (stock), assets (hardware) or none.
+categories:
+  hardware: { name: Hardware, account: "255", to: assets }
+  network: { name: Network, account: "255", to: assets }
+  software: { name: Software, account: "770.05" }
+  office: { name: Office supplies, account: "770.03", to: inventory }
+  furniture: { name: Furniture, account: "255", to: assets }
+  services: { name: Services, account: "770.04" }
+
+# Every rule that fits a request's amount (in TRY, without KDV), department and category adds its approver, in this
+# order. manager is the requester's manager from HR (or people below), finance is any member with the editor role, or
+# one member by email. Nobody approves their own request, and the same person approves once.
+approvals:
+  rules:
+    - { approver: manager }
+    - { approver: finance, over: 50000 }
+    - { approver: cfo@example.com, over: 250000 }
+    - { approver: kerem@example.com, categories: [hardware, network] }
+  over_budget: finance # who also approves a request over its budget's remaining amount
+
+# Each department's budget for a year, in TRY without KDV. A request falls in its department's budget for its category
+# (or the one with no categories) and the year it is needed in.
+budgets:
+  it-2026: { name: IT 2026, department: it, year: 2026, amount: 1200000 }
+  sales-2026: { name: Sales 2026, department: sales, year: 2026, amount: 300000 }
+  facilities-2026: { name: Facilities 2026, department: facilities, year: 2026, amount: 500000 }
+
+# How closely an invoice must match its order and what arrived.
+matching: { price_tolerance: 1%, amount_tolerance: 1.00 }
+
+orders:
+  link_days: 90 # how long the link a supplier gets works
+  payment_terms: 30d # unless the supplier has its own
+  deliver_to: Örnek Mah. Deneme Cad. No 1, 34742 Kadıköy, İstanbul
+
+# What the accountant's CSV looks like: Excel in Turkish reads ; and ,
+exports: { separator: ";", decimal: "," }
+
+# Used until HR is linked: departments, and each person's department and manager.
+departments:
+  it: IT
+  sales: Sales
+  facilities: Facilities
+  finance: Finance
+people:
+  kerem@example.com: { name: Kerem Öz, department: it, manager: cfo@example.com }
+  ali@example.com: { name: Ali Demir, department: sales, manager: emily@example.com }
+
+# hr: { url: http://hr:8080, token: PURCHASING_HR_TOKEN, every: 15m }   # people, departments and managers
+# Orders go out through Mail (or any SMTP server). Without it, the link to an order is shown to send by hand.
+# mail: { host: mail, port: 587, security: starttls, user: purchasing, password: PURCHASING_SMTP_PASSWORD, from: satinalma@example.com }
