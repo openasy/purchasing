@@ -13,12 +13,24 @@ import {
   useThemePreference,
   type ProductId,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuditLog,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
 import {
   Building2,
   ChartColumn,
   ClipboardList,
+  DatabaseBackup,
   Inbox,
   KeyRound,
   LogIn,
@@ -28,6 +40,7 @@ import {
   Plug,
   Receipt,
   Scale,
+  ScrollText,
   Settings as SettingsIcon,
   ShoppingCart,
   UserRound,
@@ -64,6 +77,8 @@ const PAGES = [
   "members",
   "signin",
   "tokens",
+  "audit-log",
+  "backups",
 ] as const;
 type Page = (typeof PAGES)[number];
 type Route = { page: Page } | { page: "request" | "order" | "rfq" | "supplier"; id: string };
@@ -108,7 +123,7 @@ export interface Ctx {
 }
 
 /** Account, Members, Sign-in and API tokens: the screens come from @openasy/auth. */
-function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" }) {
+function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" | "audit-log" | "backups" }) {
   const t = useT();
   const { signOut, can } = useAuth();
   if (page !== "account" && !can("admin")) return <EmptyState title={t("auth.adminsOnly")}>{t("auth.askAnAdmin")}</EmptyState>;
@@ -125,7 +140,19 @@ function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "
           )
         }
       />
-      {page === "account" ? <AccountSettings /> : page === "members" ? <MembersSettings /> : page === "signin" ? <SignInSettings /> : <TokensSettings />}
+      {page === "account" ? (
+        <AccountSettings />
+      ) : page === "members" ? (
+        <MembersSettings />
+      ) : page === "signin" ? (
+        <SignInSettings />
+      ) : page === "tokens" ? (
+        <TokensSettings />
+      ) : page === "audit-log" ? (
+        <AuditLog />
+      ) : (
+        <BackupsSettings />
+      )}
     </>
   );
 }
@@ -221,6 +248,8 @@ function Product() {
           { id: "members", label: msg("nav.members"), icon: Users },
           { id: "signin", label: msg("nav.signIn"), icon: LogIn },
           { id: "tokens", label: msg("nav.apiTokens"), icon: KeyRound },
+          { id: "audit-log", label: msg("nav.auditLog"), icon: ScrollText },
+          { id: "backups", label: msg("nav.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: msg("nav.account"), icon: UserRound },
@@ -263,7 +292,12 @@ function Product() {
           {settings.file.error}
         </Callout>
       )}
-      {route.page === "account" || route.page === "members" || route.page === "signin" || route.page === "tokens" ? (
+      {route.page === "account" ||
+      route.page === "members" ||
+      route.page === "signin" ||
+      route.page === "tokens" ||
+      route.page === "audit-log" ||
+      route.page === "backups" ? (
         <AuthSettingsPage page={route.page} />
       ) : buyingOnly ? (
         <EmptyState title={msg("auth.buyersOnly")}>{msg("auth.buyersOnlyDetail")}</EmptyState>
